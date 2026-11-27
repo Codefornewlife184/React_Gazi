@@ -1,0 +1,45 @@
+# GAZİ TUR - Apache Ayarları (React SPA)
+Options -MultiViews
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Tek canonical adres: HTTPS ve www olmayan alan adı
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\.gazitur\.com$ [NC]
+  RewriteRule ^ https://gazitur.com%{REQUEST_URI} [L,R=301]
+
+  # Eski hizmet adreslerinden yeni sayfalara kalıcı yönlendirme
+  RewriteRule ^hizmet/(personel-tasimaciligi|ogrenci-tasimaciligi)/?$ /hizmetlerimiz/$1 [R=301,L,NC]
+
+  # SPA fallback: tüm istekleri index.html'e yönlendir
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Gzip sıkıştırma
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Tarayıcı önbellekleme
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Güvenlik başlıkları
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
